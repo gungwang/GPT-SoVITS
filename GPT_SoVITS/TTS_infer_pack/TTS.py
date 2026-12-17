@@ -405,8 +405,12 @@ class TTS_Config:
 
         self.device = self.configs.get("device", torch.device("cpu"))
         if "cuda" in str(self.device) and not torch.cuda.is_available():
-            print("Warning: CUDA is not available, set device to CPU.")
-            self.device = torch.device("cpu")
+            if torch.xpu.is_available():
+                print("Warning: CUDA is not available, set device to XPU.")
+                self.device = torch.device("xpu")
+            else:
+                print("Warning: CUDA is not available, set device to CPU.")
+                self.device = torch.device("cpu")
 
         self.is_half = self.configs.get("is_half", False)
         if str(self.device) == "cpu" and self.is_half:
@@ -1716,6 +1720,8 @@ class TTS:
             gc.collect()  # 触发gc的垃圾回收。避免内存一直增长。
             if "cuda" in str(self.configs.device):
                 torch.cuda.empty_cache()
+            elif "xpu" in str(self.configs.device):
+                torch.xpu.empty_cache()
             elif str(self.configs.device) == "mps":
                 torch.mps.empty_cache()
         except:
