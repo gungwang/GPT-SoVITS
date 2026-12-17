@@ -192,6 +192,8 @@ def inference(
     super_sampling=False,
     cfg_rate=None,
 ):
+    if not ref_audio_path:
+        raise gr.Error("请先上传主参考音频（3~10秒）并等待上传完成 / Upload a 3-10 s reference audio first and wait for it to finish loading.")
     if sample_steps is None:
         sample_steps = 4 if tts_pipeline.configs.version == "v5turbo" else 32
     if cfg_rate is None:
